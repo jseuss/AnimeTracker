@@ -1,0 +1,64 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #333;
+    
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 2px solid;
+    width: 80%;
+    max-width: 950px;
+    margin: 20px auto;
+}
+
+.dashboard-container > div {
+    width: 95%;
+    background: rgb(232, 232, 232);
+    margin: 40px 40px 20px;
+    padding: 18px 0 20px 0;
+}
+
+.dashboard-container div p {
+    width: 90%;
+    margin: 0 auto 10px;
+}
+
+.title {
+    text-align: left;
+    width: 90%;
+    margin: 20px auto 0;
+}
+
+header {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    justify-content: center;
+}
+
+.anime-search {
+    width: 80%;
+    max-width: 1000px;
+    min-width: 0;
+    font-size: 16px;
+    padding: 10px 15px;
+    margin-right: 10px;
+    border-radius: 30px;
+    border: 2px solid black;
+}
+
+header button {
+    padding: 12px 20px;
+    border-radius: 30px;
+    border: 2px solid black;
+}
