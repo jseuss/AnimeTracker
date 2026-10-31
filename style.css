@@ -1,3 +1,7 @@
+html {
+    scrollbar-gutter: stable;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -21,14 +25,14 @@ body {
     margin: 20px auto;
 }
 
-.dashboard-container > div {
+.header-container {
     width: 95%;
     background: rgb(232, 232, 232);
     margin: 40px 40px 20px;
     padding: 18px 0 20px 0;
 }
 
-.dashboard-container div p {
+.animeLogo {
     width: 90%;
     margin: 0 auto 10px;
 }
@@ -61,4 +65,70 @@ header button {
     padding: 12px 20px;
     border-radius: 30px;
     border: 2px solid black;
+}
+
+/* Search Suggestion */
+#search-results {
+    width: 70%;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    background: rgb(232, 232, 232);
+    margin: 0 10px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.anime-card {
+    margin: 20px 20px auto;
+    width: 95%;
+    display: flex;
+    align-items: flex-start;
+}
+
+.anime-card button {
+    align-self: center;
+    margin-left: auto;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 2px solid black;
+}
+
+.anime-card img {
+    width: 90px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.anime-card p {
+    margin-left: 30px;
+}
+
+/*Full Search Result */
+#full-results {
+    width: 95%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px auto;
+}
+
+.result-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.result-card img {
+    width: 90px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.result-card button {
+    align-self: center;
+    margin-left: auto;
 }
