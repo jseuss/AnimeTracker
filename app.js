@@ -65,3 +65,36 @@ searchInput.addEventListener("input", function() {
 
     timer = setTimeout(searchAnime, 300);
 });
+
+// ---------- Login status ----------
+const authStatus = document.getElementById("auth-status");
+const loginLink = document.getElementById("login-link");
+const logoutButton = document.getElementById("logout-btn");   // the "Logout" button in index.html
+
+// Checks if you're logged in, then shows/hides the right parts of the auth bar.
+async function showLoginStatus() {
+    const { data } = await supabaseClient.auth.getSession();
+
+    if (data.session) {
+        // You're logged in: show your email + Logout button, hide the login link.
+        authStatus.textContent = "Logged in as " + data.session.user.email;
+        loginLink.style.display = "none";
+        logoutButton.style.display = "inline";
+    } else {
+        // Visitor: show only the login link, hide the Logout button.
+        authStatus.textContent = "";
+        loginLink.style.display = "inline";
+        logoutButton.style.display = "none";
+    }
+}
+
+// Logs you out, then reloads the page so it switches to "visitor" mode.
+async function handleLogout() {
+    // "await" makes the page wait until Supabase has fully logged you out.
+    // Without it, the reload can happen first and you'd still be logged in.
+    await supabaseClient.auth.signOut();
+    window.location.reload();
+}
+
+showLoginStatus();                                       // run once when the page loads
+logoutButton.addEventListener("click", handleLogout);    // run handleLogout when Logout is clicked
