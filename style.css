@@ -105,6 +105,101 @@ header button {
     margin-left: 30px;
 }
 
+/* My List (home page) */
+.my-list-section {
+    width: 95%;
+    margin: 10px auto 30px;
+}
+
+.list-heading {
+    margin-bottom: 10px;
+}
+
+.list-message {
+    color: #666;
+}
+
+#my-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.list-card {
+    display: flex;
+    gap: 15px;
+    padding: 12px;
+    background: white;
+    border: 2px solid black;
+    border-radius: 10px;
+}
+
+.list-cover {
+    width: 70px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #ddd;             /* grey box when there's no cover */
+    flex-shrink: 0;               /* don't let long text squash the image */
+}
+
+.list-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;                 /* lets long words wrap instead of overflowing */
+}
+
+.list-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.list-dates {
+    font-size: 13px;
+    color: #666;
+}
+
+.list-notes {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Edit / Delete buttons on each list card */
+.card-actions {
+    display: none;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+body.logged-in .card-actions {
+    display: flex;
+}
+
+.card-actions button {
+    padding: 4px 12px;
+    font-size: 13px;
+    border-radius: 9px;
+    border: 2px solid black;
+}
+
+/* Status badge: grey by default, one colour per status */
+.status-badge {
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #e0e0e0;
+}
+
+.status-watching      { background: #cfe8ff; }
+.status-completed     { background: #d4f5d4; }
+.status-plan_to_watch { background: #eee; }
+.status-on_hold       { background: #fff1c2; }
+.status-dropped       { background: #ffd6d6; }
+
 /* Login status bar (top of home page) */
 .auth-bar {
     width: 95%;
@@ -226,6 +321,7 @@ body.logged-in .add-btn {
     height: 85px;
     object-fit: cover;
     border-radius: 5px;
+    background: #ddd;             /* grey box when there's no cover */
 }
 
 .add-form input,

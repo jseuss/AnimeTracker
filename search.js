@@ -35,12 +35,17 @@ function showResults(animeList) {
         // Find the Add button inside THIS card and make it open the form
         // for THIS anime. Each card gets its own listener.
         const addButton = card.querySelector(".add-btn");
+        addButton.dataset.anilistID = anime.id;
         addButton.addEventListener("click", function() {
             openAddForm(anime, title, addButton);
         });
 
         fullResults.appendChild(card);
     });
+
+    // All the Add buttons exist now, so check which anime are already saved.
+    // (Calling it earlier would find zero buttons.)
+    markAlreadyAdded();
 }
 
 fetch("https://graphql.anilist.co", {
@@ -123,7 +128,13 @@ async function saveEntry(event) {
         .insert(newEntry);           // add this row
 
     if (error) {
-        addMessage.textContent = "Error: " + error.message;
+        if (error.code === "23505") {
+            // 23505 = unique violation: this anilist_id is already saved
+            addMessage.textContent = "This anime is already in your list.";
+        }
+        else {
+            addMessage.textContent = "Error: " + error.message;
+        }
         addSave.disabled = false;
         return;
     }
@@ -140,6 +151,25 @@ async function markIfLoggedIn() {
     if (data.session) {
         document.body.classList.add("logged-in");
     }
+}
+
+// Changes the Add button to "Added ✓" for every anime already in the list.
+async function markAlreadyAdded() {
+    const { data, error } = await supabaseClient
+        .from("anime_entries")
+        .select("anilist_id");                          // only the IDs, nothing else
+
+    if (error) return;                                  // not important enough to show an error
+
+    const savedIds = data.map(row => row.anilist_id);   // e.g. [20, 1]
+
+    // dataset values are always text ("20"), so Number() turns it into 20 before comparing.
+    document.querySelectorAll(".add-btn").forEach(function(button) {
+        if (savedIds.includes(Number(button.dataset.anilistID))) {
+            button.textContent = "Added ✓";
+            button.disabled = true;
+        }
+    });
 }
 
 addForm.addEventListener("submit", saveEntry);

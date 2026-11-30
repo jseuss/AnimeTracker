@@ -28,8 +28,56 @@
         </div>
 
         <div id="search-results"></div>
+
+        <!-- Your saved anime. app.js fills this from Supabase.
+             Visitors can see it too, because of the public-read RLS policy. -->
+        <section class="my-list-section">
+            <h3 class="list-heading">My List</h3>
+            <p id="list-message" class="list-message">Loading...</p>   <!-- "Loading...", "No anime yet", or an error -->
+            <div id="my-list"></div>                                   <!-- one card per saved anime -->
+        </section>
     </div>
-    
+
+    <!-- The "Edit anime" popup. Same idea as the Add popup on search.html
+         (and it reuses the same CSS classes, so it looks the same).
+         app.js fills it with the saved values when you click Edit. -->
+    <dialog id="edit-dialog" class="add-dialog">
+        <form id="edit-form" class="add-form">
+            <div class="add-form-header">
+                <img id="edit-cover" alt="">
+                <h3 id="edit-title"></h3>
+            </div>
+
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+                <option value="watching">Watching</option>
+                <option value="completed">Completed</option>
+                <option value="plan_to_watch">Plan to watch</option>
+                <option value="on_hold">On hold</option>
+                <option value="dropped">Dropped</option>
+            </select>
+
+            <label for="edit-rating">Rating (0-10)</label>
+            <input type="number" id="edit-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
+
+            <label for="edit-start">Start date</label>
+            <input type="date" id="edit-start">
+
+            <label for="edit-finish">Finish date</label>
+            <input type="date" id="edit-finish">
+
+            <label for="edit-notes">Notes</label>
+            <textarea id="edit-notes" rows="3"></textarea>
+
+            <p id="edit-message" class="add-message"></p>
+
+            <div class="add-form-buttons">
+                <button type="button" id="edit-cancel">Cancel</button>
+                <button type="submit" id="edit-save">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
     <script src="app.js"></script>
