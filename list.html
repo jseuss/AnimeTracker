@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All anime - AnimeTracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- The full list, moved here from the home page in Phase B5 so the home page stays short.
+         Sort, filter, Export for everyone; Edit / Delete only when you are logged in. -->
+    <div class="dashboard-container">
+        <a href="index.html" class="page-back">← Home</a>
+
+        <!-- Your saved anime. list.js fills this from Supabase.
+             Visitors can see it too, because of the public-read RLS policy. -->
+        <section class="my-list-section">
+            <h3 class="list-heading">All anime<span id="list-count"></span></h3>
+
+            <!-- Sort and filter controls. Changing one reloads the list (list.js). -->
+            <div class="list-controls">
+                <label for="sort-select">Sort by</label>
+                <select id="sort-select">
+                    <!-- Each value is a key in SORT_OPTIONS in list.js -->
+                    <option value="newest">Newest added</option>
+                    <option value="rating_high">Rating: high → low</option>
+                    <option value="rating_low">Rating: low → high</option>
+                    <option value="title">Title: A → Z</option>
+                    <option value="finished">Recently finished</option>
+                </select>
+
+                <label for="status-filter">Status Filter</label>
+                <select id="status-filter">
+                    <option value="all">All</option>
+                    <option value="watching">Watching</option>
+                    <option value="completed">Completed</option>
+                    <option value="plan_to_watch">Plan to watch</option>
+                    <option value="on_hold">On hold</option>
+                    <option value="dropped">Dropped</option>
+                </select>
+
+                <!-- Downloads the WHOLE list as a .json backup file (exportList() in list.js) -->
+                <button type="button" id="export-btn" class="export-btn">Export JSON</button>
+            </div>
+
+            <p id="list-message" class="list-message">Loading...</p>   <!-- "Loading...", "No anime yet", or an error -->
+            <div id="my-list"></div>                                   <!-- one card per saved anime -->
+        </section>
+    </div>
+
+    <!-- The "Edit anime" popup. Same idea as the Add popup on index.html / search.html
+         (and it reuses the same CSS classes, so it looks the same).
+         list.js fills it with the saved values when you click Edit. -->
+    <dialog id="edit-dialog" class="add-dialog">
+        <form id="edit-form" class="add-form">
+            <div class="add-form-header">
+                <img id="edit-cover" alt="">
+                <h3 id="edit-title"></h3>
+            </div>
+
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+                <option value="watching">Watching</option>
+                <option value="completed">Completed</option>
+                <option value="plan_to_watch">Plan to watch</option>
+                <option value="on_hold">On hold</option>
+                <option value="dropped">Dropped</option>
+            </select>
+
+            <label for="edit-rating">Rating (0-10)</label>
+            <input type="number" id="edit-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
+
+            <!-- The checkbox is INSIDE the label, so clicking the text ticks it too (no "for" needed). -->
+            <label class="favorite-label">
+                <input type="checkbox" id="edit-favorite"> ★ Favorite
+            </label>
+
+            <label for="edit-start">Start date</label>
+            <input type="date" id="edit-start">
+
+            <label for="edit-finish">Finish date</label>
+            <input type="date" id="edit-finish">
+
+            <label for="edit-notes">Notes</label>
+            <textarea id="edit-notes" rows="3"></textarea>
+
+            <p id="edit-message" class="add-message"></p>
+
+            <div class="add-form-buttons">
+                <button type="button" id="edit-cancel">Cancel</button>
+                <button type="submit" id="edit-save">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="helpers.js"></script>       <!-- valueOrNull, markIfLoggedIn -->
+    <script src="list.js"></script>
+</body>
+</html>

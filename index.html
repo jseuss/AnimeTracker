@@ -29,81 +29,28 @@
 
         <div id="search-results"></div>
 
-        <!-- Your saved anime. app.js fills this from Supabase.
-             Visitors can see it too, because of the public-read RLS policy. -->
-        <section class="my-list-section">
-            <h3 class="list-heading">My List<span id="list-count"></span></h3>
+        <!-- The full list (sort, filter, export, edit, delete) is on its own page. -->
+        <a href="list.html" class="all-anime-btn">All anime →</a>
 
-            <!-- Sort and filter controls. Changing one reloads the list (app.js). -->
-            <div class="list-controls">
-                <label for="sort-select">Sort by</label>
-                <select id="sort-select">
-                    <!-- Each value is a key in SORT_OPTIONS in app.js -->
-                    <option value="newest">Newest added</option>
-                    <option value="rating_high">Rating: high → low</option>
-                    <option value="rating_low">Rating: low → high</option>
-                    <option value="title">Title: A → Z</option>
-                    <option value="finished">Recently finished</option>
-                </select>
+        <!-- The two boxes. On wide screens they sit side by side (Favorites wider),
+             on phones they stack. The layout is in style.css (.home-boxes). -->
+        <div class="home-boxes">
+            <!-- Top 10 favorites: covers in a grid, best rated first. app.js (loadFavorites) fills it. -->
+            <section class="home-box">
+                <h3 class="box-heading">Top 10 Favorites</h3>
+                <p id="favorites-message" class="list-message">Loading...</p>
+                <div id="favorites-grid" class="cover-grid"></div>
+            </section>
 
-                <label for="status-filter">Status Filter</label>
-                <select id="status-filter">
-                    <option value="all">All</option>
-                    <option value="watching">Watching</option>
-                    <option value="completed">Completed</option>
-                    <option value="plan_to_watch">Plan to watch</option>
-                    <option value="on_hold">On hold</option>
-                    <option value="dropped">Dropped</option>
-                </select>
-
-                <!-- Downloads the WHOLE list as a .json backup file (exportList() in app.js) -->
-                <button type="button" id="export-btn" class="export-btn">Export JSON</button>
-            </div>
-
-            <p id="list-message" class="list-message">Loading...</p>   <!-- "Loading...", "No anime yet", or an error -->
-            <div id="my-list"></div>                                   <!-- one card per saved anime -->
-        </section>
+            <!-- Everything with status "Watching". Same cover cards as above. app.js (loadWatching) fills it. -->
+            <section class="home-box">
+                <h3 class="box-heading">Currently Watching</h3>
+                <p id="watching-message" class="list-message">Loading...</p>
+                <div id="watching-grid" class="cover-grid"></div>
+            </section>
+        </div>
     </div>
 
-    <!-- The "Edit anime" popup. Same idea as the Add popup on search.html
-         (and it reuses the same CSS classes, so it looks the same).
-         app.js fills it with the saved values when you click Edit. -->
-    <dialog id="edit-dialog" class="add-dialog">
-        <form id="edit-form" class="add-form">
-            <div class="add-form-header">
-                <img id="edit-cover" alt="">
-                <h3 id="edit-title"></h3>
-            </div>
-
-            <label for="edit-status">Status</label>
-            <select id="edit-status">
-                <option value="watching">Watching</option>
-                <option value="completed">Completed</option>
-                <option value="plan_to_watch">Plan to watch</option>
-                <option value="on_hold">On hold</option>
-                <option value="dropped">Dropped</option>
-            </select>
-
-            <label for="edit-rating">Rating (0-10)</label>
-            <input type="number" id="edit-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
-
-            <label for="edit-start">Start date</label>
-            <input type="date" id="edit-start">
-
-            <label for="edit-finish">Finish date</label>
-            <input type="date" id="edit-finish">
-
-            <label for="edit-notes">Notes</label>
-            <textarea id="edit-notes" rows="3"></textarea>
-
-            <p id="edit-message" class="add-message"></p>
-
-            <div class="add-form-buttons">
-                <button type="button" id="edit-cancel">Cancel</button>
-                <button type="submit" id="edit-save">Save changes</button>
-            </div>
-        </form>
-    </dialog>
 
     <!-- The "Add anime" popup. Same HTML as on search.html; the code for it is in add-anime.js.
          Opened by the Add buttons in the search suggestions (owner only). -->
@@ -126,6 +73,10 @@
             <label for="add-rating">Rating (0-10)</label>
             <input type="number" id="add-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
 
+            <label class="favorite-label">
+                <input type="checkbox" id="add-favorite"> ★ Favorite
+            </label>
+
             <label for="add-start">Start date</label>
             <input type="date" id="add-start">
 
@@ -146,6 +97,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
+    <script src="helpers.js"></script>       <!-- valueOrNull -->
     <script src="add-anime.js"></script>     <!-- the Add popup, shared with search.html -->
     <script src="app.js"></script>
 </body>

@@ -15,48 +15,43 @@ body {
     
 }
 
+/* The page column (every page uses it).
+   Phase B6: no frame, and it uses the whole screen up to 1400px.
+   "100% - 32px" leaves a 16px gap on each side, so phones get the full width minus a small edge.
+   Its children stretch to the full width (no align-items: center anymore). */
 .dashboard-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    border: 2px solid;
-    width: 80%;
-    max-width: 950px;
-    margin: 20px auto;
+    width: min(1400px, 100% - 32px);
+    margin: 0 auto;
+    padding: 16px 0 48px;
 }
 
+/* Search area on the home page: no grey box anymore, just the search bar */
 .header-container {
-    width: 95%;
-    background: rgb(232, 232, 232);
-    margin: 40px 40px 20px;
-    padding: 18px 0 20px 0;
+    margin: 24px 0 12px;
 }
 
 .animeLogo {
-    width: 90%;
-    margin: 0 auto 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #666;
 }
 
 .title {
-    text-align: left;
-    width: 90%;
-    margin: 20px auto 0;
+    font-size: 24px;
 }
 
 header {
     display: flex;
-    width: 100%;
-    max-width: 1000px;
-    justify-content: center;
+    gap: 10px;
 }
 
 .anime-search {
-    width: 80%;
-    max-width: 1000px;
+    flex: 1;                      /* the box takes all the space the button doesn't */
     min-width: 0;
     font-size: 16px;
     padding: 10px 15px;
-    margin-right: 10px;
     border-radius: 30px;
     border: 2px solid black;
 }
@@ -69,19 +64,15 @@ header button {
 
 /* Search Suggestion */
 #search-results {
-    width: 70%;
-    flex-wrap: wrap;
-    gap: 15px;
-    justify-content: center;
-    background: rgb(232, 232, 232);
-    margin: 0 10px 20px;
     display: flex;
     flex-direction: column;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 12px;          /* empty = 0 height, so it only shows while suggestions are there */
 }
 
 .anime-card {
-    margin: 20px 20px auto;
-    width: 95%;
+    margin: 12px 16px;
     display: flex;
     align-items: flex-start;
 }
@@ -108,12 +99,8 @@ header button {
 /* Phones: the suggestion box is narrow, so make it wider and the cards smaller,
    so cover + title + Add button fit side by side. */
 @media (max-width: 600px) {
-    #search-results {
-        width: 95%;
-    }
-
     .anime-card {
-        margin: 10px auto;
+        margin: 10px 12px;
         gap: 10px;
         align-items: center;
     }
@@ -131,10 +118,141 @@ header button {
     }
 }
 
-/* My List (home page) */
+/* Home page boxes (Top 10 Favorites + Currently Watching).
+   Phones / small screens: one column, the boxes stack.
+   900px and wider: two columns, Favorites gets 2 parts of the width, Watching 1 part. */
+.home-boxes {
+    display: grid;
+    gap: 32px;
+}
+
+@media (min-width: 900px) {
+    .home-boxes {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* Each box gets a clear panel: white, a thin border, rounded corners.
+   Same look as the cards on the All anime page. */
+.home-box {
+    min-width: 0;                 /* lets the cover grid shrink inside its column */
+    background: white;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+@media (max-width: 600px) {
+    .home-box {
+        padding: 14px;            /* a bit less on phones, so the covers keep their room */
+    }
+}
+
+.box-heading {
+    margin-bottom: 10px;
+}
+
+/* A grid of covers: as many columns as fit, each 110–130px wide.
+   The 130px maximum keeps covers the same size in both boxes (a box with only
+   one anime doesn't stretch it huge). Phones get their own rule further down. */
+.cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 130px));
+    gap: 16px;
+}
+
+.cover-card {
+    min-width: 0;                 /* lets long titles shrink instead of widening the column */
+}
+
+.cover-wrap {
+    position: relative;           /* the ★ is placed relative to this box */
+}
+
+.cover-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;          /* every cover gets the same poster shape */
+    object-fit: cover;
+    border-radius: 8px;
+    background: #ddd;             /* grey box when there's no cover */
+}
+
+.fav-star {
+    position: absolute;           /* sits on top of the cover... */
+    top: 6px;                     /* ...in the top-right corner */
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;          /* centre the ★ inside the circle */
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: gold;
+    font-size: 14px;
+}
+
+.cover-title {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    /* Long titles: show at most 2 lines, then "..." */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;                /* the standard name; the -webkit- one is what browsers use today */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cover-rating {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    .cover-grid {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));   /* 3 per row on a phone */
+        gap: 10px;
+    }
+}
+
+/* "All anime →" button under the search bar (home page).
+   It's a link (<a>) styled to look like the other pill buttons. */
+.all-anime-btn {
+    align-self: flex-start;       /* only as wide as its text, on the left */
+    margin-bottom: 28px;
+    padding: 8px 18px;
+    border: 2px solid black;
+    border-radius: 30px;
+    background: white;
+    color: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.all-anime-btn:hover {
+    background: #333;
+    color: white;
+}
+
+/* "← Home" / "← Back" links on list.html, search.html and login.html */
+.page-back {
+    align-self: flex-start;
+    margin: 8px 0 16px;
+    color: inherit;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.page-back:hover {
+    text-decoration: underline;
+}
+
+/* The full list (list.html) */
 .my-list-section {
-    width: 95%;
-    margin: 10px auto 30px;
+    margin-bottom: 30px;
 }
 
 .list-heading {
@@ -192,7 +310,7 @@ header button {
     gap: 15px;
     padding: 12px;
     background: white;
-    border: 2px solid black;
+    border: 1px solid #e2e2e2;    /* B6: a soft line instead of a thick black frame */
     border-radius: 10px;
 }
 
@@ -264,12 +382,10 @@ body.logged-in .card-actions {
 
 /* Login status bar (top of home page) */
 .auth-bar {
-    width: 95%;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
     font-size: 14px;
 }
 
@@ -280,13 +396,8 @@ body.logged-in .card-actions {
 }
 
 /* Login page */
-.back-link {
-    width: 90%;
-    margin-top: 10px;
-}
-
 .login-form {
-    width: 90%;
+    width: 100%;
     max-width: 350px;
     display: flex;
     flex-direction: column;
@@ -316,8 +427,8 @@ body.logged-in .card-actions {
 /* "Search again" box on the results page (same look as the homepage search) */
 .search-again {
     display: flex;
-    width: 95%;
-    margin: 15px auto 0;
+    gap: 10px;
+    margin-top: 15px;
 }
 
 .search-again .anime-search {
@@ -332,11 +443,10 @@ body.logged-in .card-actions {
 
 /*Full Search Result */
 #full-results {
-    width: 95%;
     display: flex;
     flex-direction: column;
     gap: 15px;
-    margin: 20px auto;
+    margin: 20px 0;
 }
 
 .result-card {
@@ -416,6 +526,23 @@ body.logged-in .add-btn {
 .add-form label {
     margin-top: 6px;
     font-size: 14px;
+}
+
+/* "★ Favorite" checkbox in the Add / Edit popups: box and text on one line */
+.add-form .favorite-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.add-form .favorite-label input {
+    width: 20px;                  /* bigger box = easier to tap on a phone */
+    height: 20px;
+    padding: 0;                   /* undo the padding text inputs get */
+    cursor: pointer;
 }
 
 .add-message {

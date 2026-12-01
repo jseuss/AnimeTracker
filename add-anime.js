@@ -4,7 +4,8 @@
 //
 // Each page needs:
 //   - the <dialog id="add-dialog"> HTML (same ids as below)
-//   - <script src="add-anime.js"></script> BEFORE its own script (app.js / search.js)
+//   - <script src="helpers.js"></script> and then <script src="add-anime.js"></script>
+//     BEFORE its own script (app.js / search.js)
 
 const addDialog = document.getElementById("add-dialog");
 const addForm = document.getElementById("add-form");
@@ -12,6 +13,7 @@ const addCover = document.getElementById("add-cover");
 const addTitle = document.getElementById("add-title");
 const addStatus = document.getElementById("add-status");
 const addRating = document.getElementById("add-rating");
+const addFavorite = document.getElementById("add-favorite");
 const addStart = document.getElementById("add-start");
 const addFinish = document.getElementById("add-finish");
 const addNotes = document.getElementById("add-notes");
@@ -36,12 +38,7 @@ function openAddForm(anime, title, button) {
     addDialog.showModal();
 }
 
-// Turns an empty input into null (= "no value" in the database).
-// Without this, an empty rating would be sent as "" and the database would reject it.
-// (app.js's Edit popup uses it too. It works because this file is loaded first.)
-function valueOrNull(input) {
-    return input.value === "" ? null : input.value;
-}
+// valueOrNull() (empty input → null) is in helpers.js, loaded before this file.
 
 async function saveEntry(event) {
     event.preventDefault();          // stop the form from reloading the page
@@ -62,6 +59,7 @@ async function saveEntry(event) {
         cover_url: selectedAnime.anime.coverImage.medium,
         status: addStatus.value,
         rating: valueOrNull(addRating),
+        is_favorite: addFavorite.checked,   // a checkbox gives true/false with .checked (not .value)
         start_date: valueOrNull(addStart),
         finish_date: valueOrNull(addFinish),
         notes: valueOrNull(addNotes)

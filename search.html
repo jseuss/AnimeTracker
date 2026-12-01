@@ -9,7 +9,7 @@
 <body>
     <div class="dashboard-container">
         <h3 class="title">Results for "<span id="query-text"></span>"</h3>
-        <a href="index.html">← Back</a>
+        <a href="index.html" class="page-back">← Back</a>
 
         <!-- Search again without going back to the homepage.
              A "get" form puts the box's text in the address as ?q=...
@@ -48,6 +48,11 @@
             <label for="add-rating">Rating (0-10)</label>
             <input type="number" id="add-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
 
+            <!-- The checkbox is INSIDE the label, so clicking the text ticks it too (no "for" needed). -->
+            <label class="favorite-label">
+                <input type="checkbox" id="add-favorite"> ★ Favorite
+            </label>
+
             <label for="add-start">Start date</label>
             <input type="date" id="add-start">
 
@@ -68,6 +73,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
+    <script src="helpers.js"></script>       <!-- valueOrNull, markIfLoggedIn -->
     <script src="add-anime.js"></script>     <!-- the Add popup, shared with the homepage -->
     <script src="search.js"></script>
 </body>

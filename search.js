@@ -71,12 +71,4 @@ if (q) {
 // shared with the homepage. search.html loads it before this file.
 
 // ---------- Login status ----------
-async function markIfLoggedIn() {
-    const { data } = await supabaseClient.auth.getSession();
-
-    if (data.session) {
-        document.body.classList.add("logged-in");
-    }
-}
-
-markIfLoggedIn();
+markIfLoggedIn();                    // shows the Add buttons if you're logged in (helpers.js)
