@@ -105,8 +105,48 @@
         </form>
     </dialog>
 
+    <!-- The "Add anime" popup. Same HTML as on search.html; the code for it is in add-anime.js.
+         Opened by the Add buttons in the search suggestions (owner only). -->
+    <dialog id="add-dialog" class="add-dialog">
+        <form id="add-form" class="add-form">
+            <div class="add-form-header">
+                <img id="add-cover" src="" alt="">
+                <h3 id="add-title"></h3>
+            </div>
+
+            <label for="add-status">Status</label>
+            <select id="add-status">
+                <option value="watching">Watching</option>
+                <option value="completed">Completed</option>
+                <option value="plan_to_watch">Plan to watch</option>
+                <option value="on_hold">On hold</option>
+                <option value="dropped">Dropped</option>
+            </select>
+
+            <label for="add-rating">Rating (0-10)</label>
+            <input type="number" id="add-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
+
+            <label for="add-start">Start date</label>
+            <input type="date" id="add-start">
+
+            <label for="add-finish">Finish date</label>
+            <input type="date" id="add-finish">
+
+            <label for="add-notes">Notes</label>
+            <textarea id="add-notes" rows="3"></textarea>
+
+            <p id="add-message" class="add-message"></p>
+
+            <div class="add-form-buttons">
+                <button type="button" id="add-cancel">Cancel</button>
+                <button type="submit" id="add-save">Save</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
+    <script src="add-anime.js"></script>     <!-- the Add popup, shared with search.html -->
     <script src="app.js"></script>
 </body>
 </html>

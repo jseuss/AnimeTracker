@@ -105,6 +105,32 @@ header button {
     margin-left: 30px;
 }
 
+/* Phones: the suggestion box is narrow, so make it wider and the cards smaller,
+   so cover + title + Add button fit side by side. */
+@media (max-width: 600px) {
+    #search-results {
+        width: 95%;
+    }
+
+    .anime-card {
+        margin: 10px auto;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .anime-card img {
+        width: 55px;
+        height: 80px;
+        flex-shrink: 0;           /* don't squash the cover */
+    }
+
+    .anime-card p {
+        margin-left: 0;
+        flex: 1;                  /* title takes the space between cover and button */
+        min-width: 0;             /* lets long titles wrap instead of pushing the button out */
+    }
+}
+
 /* My List (home page) */
 .my-list-section {
     width: 95%;
@@ -285,6 +311,23 @@ body.logged-in .card-actions {
 .login-message {
     min-height: 1.2em;
     color: #b00020;
+}
+
+/* "Search again" box on the results page (same look as the homepage search) */
+.search-again {
+    display: flex;
+    width: 95%;
+    margin: 15px auto 0;
+}
+
+.search-again .anime-search {
+    flex: 1;                      /* the box takes all the space the button doesn't */
+}
+
+.search-again button {
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 2px solid black;
 }
 
 /*Full Search Result */

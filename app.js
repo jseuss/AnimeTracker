@@ -38,10 +38,23 @@ function showResults(animeList) {
         card.innerHTML = `
             <img src="${anime.coverImage.medium}" alt="${title}">
             <p>${title}</p>
+            <button type="button" class="add-btn">Add</button>
         `;
+
+        // Same as on the search page: this card's Add button opens the popup
+        // for THIS anime. (openAddForm is in add-anime.js. The CSS hides
+        // .add-btn from visitors, so only you see it.)
+        const addButton = card.querySelector(".add-btn");
+        addButton.dataset.anilistID = anime.id;
+        addButton.addEventListener("click", function() {
+            openAddForm(anime, title, addButton);
+        });
 
         searchResults.appendChild(card);
     });
+
+    // The buttons exist now: turn the ones already in your list into "Added ✓".
+    markAlreadyAdded();
 }
 
 // sends the user to the full results page
@@ -64,6 +77,15 @@ searchInput.addEventListener("input", function() {
     }
 
     timer = setTimeout(searchAnime, 300);
+});
+
+// Pressing Enter in the search box does the same as clicking Search.
+// "keydown" fires for every key, so we only react when the key is "Enter".
+searchInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        clearTimeout(timer);            // cancel a suggestion search that's still waiting
+        goToResults();
+    }
 });
 
 // ---------- Login status ----------
@@ -293,11 +315,7 @@ function openEditForm(entry) {
     editDialog.showModal();
 }
 
-// Turns an empty input into null (= "no value" in the database).
-// Same helper as in search.js. Each page only loads its own script, so app.js needs its own copy.
-function valueOrNull(input) {
-    return input.value === "" ? null : input.value;
-}
+// valueOrNull() (empty input → null) is in add-anime.js, which index.html loads before this file.
 
 async function saveEdit(event) {
     event.preventDefault();                   // stop the form from reloading the page
@@ -365,7 +383,7 @@ editCancel.addEventListener("click", function() {
     editDialog.close();
 });
 
-
+// Added a working Exporting.. message when exporting and downloading the JSON file.
 // ---------- Export to JSON ----------
 const exportButton = document.getElementById("export-btn");
 
@@ -422,5 +440,9 @@ exportButton.addEventListener("click", exportList);
 // Picking a different "Sort by" or "Status" option reloads the list.
 sortSelect.addEventListener("change", loadMyList);
 statusFilter.addEventListener("change", loadMyList);
+
+// add-anime.js sends "anime-added" after saving from a search suggestion,
+// so the new anime shows up in My List right away.
+document.addEventListener("anime-added", loadMyList);
 
 loadMyList();                                            // run once when the page loads
