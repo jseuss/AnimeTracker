@@ -104,6 +104,7 @@ logoutButton.addEventListener("click", handleLogout);    // run handleLogout whe
 // ---------- My List ----------
 const myList = document.getElementById("my-list");
 const listMessage = document.getElementById("list-message");
+const listCount = document.getElementById("list-count");
 
 // The database stores "plan_to_watch"; people should see "Plan to watch".
 // An object works like a dictionary: STATUS_LABELS["on_hold"] gives "On hold".
@@ -115,27 +116,65 @@ const STATUS_LABELS = {
     dropped: "Dropped"
 };
 
-// Reads every saved anime from Supabase and shows them as cards.
+// ---------- Sorting and filtering ----------
+const sortSelect = document.getElementById("sort-select");
+const statusFilter = document.getElementById("status-filter");
+
+// Each "Sort by" option = which column to sort on, and in which direction.
+// SORT_OPTIONS["rating_high"] gives { column: "rating", ascending: false }.
+const SORT_OPTIONS = {
+    newest:      { column: "created_at",  ascending: false },   // newest first
+    rating_high: { column: "rating",      ascending: false },   // 10 → 0
+    rating_low:  { column: "rating",      ascending: true },    // 0 → 10
+    title:       { column: "title",       ascending: true },    // A → Z
+    finished:    { column: "finish_date", ascending: false }    // latest finish first
+};
+
+// Reads the saved anime from Supabase (sorted/filtered) and shows them as cards.
 async function loadMyList() {
-    // Clear the old cards first. This function also runs again after
-    // an edit, and without this every card would appear twice.
-    myList.innerHTML = "";
     listMessage.textContent = "Loading...";
 
-    const { data, error } = await supabaseClient
+    const sort = SORT_OPTIONS[sortSelect.value];      // the chosen "Sort by" option
+
+    // Build the request step by step. NOTHING is sent to Supabase yet...
+    // (Not called "query": that name is already used for the AniList search at the top.)
+    let listQuery = supabaseClient
         .from("anime_entries")                        // which table
         .select("*")                                  // all columns
-        .order("created_at", { ascending: false });   // newest first
+        .order(sort.column, {
+            ascending: sort.ascending,
+            nullsFirst: false                         // unrated / no date always goes last
+        })
+        .order("created_at", { ascending: false });   // tie-breaker: same rating → newest first
+
+    if (statusFilter.value !== "all") {
+        listQuery = listQuery.eq("status", statusFilter.value);
+    }
+
+    // ...it's only sent here, at "await".
+    const { data, error } = await listQuery;
+
+    // Clear the old cards now (after the answer arrives, not before).
+    // This function runs again after every edit/delete/sort change, and if two
+    // runs overlapped, clearing earlier could leave every card on the page twice.
+    myList.innerHTML = "";
 
     if (error) {
         listMessage.textContent = "Couldn't load the list: " + error.message;
         return;
     }
 
+    listCount.textContent = " (" + data.length + ")";
+
     // data is an array of rows. Each row is an object like
     // { id: 9, title: "Naruto", status: "watching", rating: 9, ... }
     if (data.length === 0) {
-        listMessage.textContent = "No anime yet.";
+        if (statusFilter.value !== "all") {
+            listMessage.textContent = "No anime match this filter.";
+        }
+        else {
+            listMessage.textContent = "No anime yet.";
+        }
         return;
     }
 
@@ -325,5 +364,63 @@ editForm.addEventListener("submit", saveEdit);
 editCancel.addEventListener("click", function() {
     editDialog.close();
 });
+
+
+// ---------- Export to JSON ----------
+const exportButton = document.getElementById("export-btn");
+
+// Downloads the WHOLE list as a .json file you can keep as a backup.
+async function exportList() {
+    // Lock the button while waiting, so 5 quick clicks can't start 5 downloads.
+    exportButton.disabled = true;
+    exportButton.textContent = "Exporting...";
+
+    // Ask Supabase for every row again. Not the cards on screen: those may be filtered.
+    const { data, error } = await supabaseClient
+        .from("anime_entries")
+        .select("*")
+        .order("created_at", { ascending: true });   // oldest first, like a diary
+
+    if (error) {
+        alert("Export failed: " + error.message);
+        exportButton.disabled = false;               // unlock BEFORE leaving early,
+        exportButton.textContent = "Export JSON";    // or it stays stuck on "Exporting..."
+        return;
+    }
+
+    // Turn the array of rows into JSON text.
+    // null, 2 = "indent with 2 spaces", so the file is readable instead of one long line.
+    const json = JSON.stringify(data, null, 2);
+
+    // A Blob is a file that only exists in memory. The browser can't download
+    // a plain string, but it can download a Blob.
+    const file = new Blob([json], { type: "application/json" });
+
+    // Make an invisible link that points at the Blob, and "click" it from code.
+    // The download attribute tells the browser: save this, don't open it.
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);           // a temporary "blob:..." address
+    // Today's date in YOUR time zone, e.g. "2026-12-01".
+    // (toJSON()/toISOString() use UTC, which can be a day off near midnight.)
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");   // getMonth() counts from 0 (January = 0)
+    const day = String(now.getDate()).padStart(2, "0");          // 1 → "01"
+    const today = now.getFullYear() + "-" + month + "-" + day;
+
+    link.download = "anime-list-" + today + ".json";             // e.g. anime-list-2026-12-01.json
+    link.click();
+
+    URL.revokeObjectURL(link.href);                  // free the memory, the address isn't needed anymore
+
+    // Done: unlock the button again.
+    exportButton.disabled = false;
+    exportButton.textContent = "Export JSON";
+}
+
+exportButton.addEventListener("click", exportList);
+
+// Picking a different "Sort by" or "Status" option reloads the list.
+sortSelect.addEventListener("change", loadMyList);
+statusFilter.addEventListener("change", loadMyList);
 
 loadMyList();                                            // run once when the page loads

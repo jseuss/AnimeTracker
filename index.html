@@ -32,7 +32,34 @@
         <!-- Your saved anime. app.js fills this from Supabase.
              Visitors can see it too, because of the public-read RLS policy. -->
         <section class="my-list-section">
-            <h3 class="list-heading">My List</h3>
+            <h3 class="list-heading">My List<span id="list-count"></span></h3>
+
+            <!-- Sort and filter controls. Changing one reloads the list (app.js). -->
+            <div class="list-controls">
+                <label for="sort-select">Sort by</label>
+                <select id="sort-select">
+                    <!-- Each value is a key in SORT_OPTIONS in app.js -->
+                    <option value="newest">Newest added</option>
+                    <option value="rating_high">Rating: high → low</option>
+                    <option value="rating_low">Rating: low → high</option>
+                    <option value="title">Title: A → Z</option>
+                    <option value="finished">Recently finished</option>
+                </select>
+
+                <label for="status-filter">Status Filter</label>
+                <select id="status-filter">
+                    <option value="all">All</option>
+                    <option value="watching">Watching</option>
+                    <option value="completed">Completed</option>
+                    <option value="plan_to_watch">Plan to watch</option>
+                    <option value="on_hold">On hold</option>
+                    <option value="dropped">Dropped</option>
+                </select>
+
+                <!-- Downloads the WHOLE list as a .json backup file (exportList() in app.js) -->
+                <button type="button" id="export-btn" class="export-btn">Export JSON</button>
+            </div>
+
             <p id="list-message" class="list-message">Loading...</p>   <!-- "Loading...", "No anime yet", or an error -->
             <div id="my-list"></div>                                   <!-- one card per saved anime -->
         </section>

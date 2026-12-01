@@ -119,6 +119,42 @@ header button {
     color: #666;
 }
 
+/* Sort / filter bar above the list */
+.list-controls {
+    display: flex;
+    flex-wrap: wrap;              /* drops to a new line on narrow phones */
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.list-controls select {
+    font-size: 16px;              /* 16px stops phones from zooming in */
+    font-family: inherit;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 2px solid black;
+    background: white;
+}
+
+/* Export button: same look as the dropdowns, pushed to the right end of the bar */
+.export-btn {
+    margin-left: auto;            /* takes all the free space on its left */
+    font-size: 16px;
+    font-family: inherit;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 2px solid black;
+    background: white;
+    cursor: pointer;
+}
+
+.export-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;                 /* for Lesson 06 Task 3 */
+}
+
 #my-list {
     display: flex;
     flex-direction: column;
