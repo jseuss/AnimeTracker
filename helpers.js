@@ -2,6 +2,17 @@
 // Small functions that several pages need. Every page that uses them loads this
 // file right after supabase-client.js, before its own script.
 
+// The database stores "plan_to_watch"; people should see "Plan to watch".
+// An object works like a dictionary: STATUS_LABELS["on_hold"] gives "On hold".
+// Used by list.js (cards) and anime.js (the anime page).
+const STATUS_LABELS = {
+    watching: "Watching",
+    completed: "Completed",
+    plan_to_watch: "Plan to watch",
+    on_hold: "On hold",
+    dropped: "Dropped"
+};
+
 // Turns an empty input into null (= "no value" in the database).
 // Without this, an empty rating would be sent as "" and the database would reject it.
 // Used by the Add popup (add-anime.js) and the Edit popup (list.js).

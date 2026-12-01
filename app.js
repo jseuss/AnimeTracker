@@ -131,9 +131,11 @@ const watchingMessage = document.getElementById("watching-message");
 
 // Builds a small "cover card": the cover, the title under it, then the rating.
 // Favorites get a ★ in the corner of the cover. Both boxes use this.
+// The whole card is a link (<a>) to the anime's own page.
 function makeCoverCard(entry) {
-    const card = document.createElement("div");
+    const card = document.createElement("a");
     card.classList.add("cover-card");
+    card.href = "anime.html?id=" + entry.id;          // e.g. anime.html?id=13
 
     card.innerHTML = `
         <div class="cover-wrap">

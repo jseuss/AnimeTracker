@@ -16,7 +16,7 @@ const addRating = document.getElementById("add-rating");
 const addFavorite = document.getElementById("add-favorite");
 const addStart = document.getElementById("add-start");
 const addFinish = document.getElementById("add-finish");
-const addNotes = document.getElementById("add-notes");
+const addReview = document.getElementById("add-review");
 const addMessage = document.getElementById("add-message");
 const addSave = document.getElementById("add-save");
 const addCancel = document.getElementById("add-cancel");
@@ -62,7 +62,7 @@ async function saveEntry(event) {
         is_favorite: addFavorite.checked,   // a checkbox gives true/false with .checked (not .value)
         start_date: valueOrNull(addStart),
         finish_date: valueOrNull(addFinish),
-        notes: valueOrNull(addNotes)
+        review: valueOrNull(addReview)
     };
 
     addSave.disabled = true;

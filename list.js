@@ -8,15 +8,7 @@ const myList = document.getElementById("my-list");
 const listMessage = document.getElementById("list-message");
 const listCount = document.getElementById("list-count");
 
-// The database stores "plan_to_watch"; people should see "Plan to watch".
-// An object works like a dictionary: STATUS_LABELS["on_hold"] gives "On hold".
-const STATUS_LABELS = {
-    watching: "Watching",
-    completed: "Completed",
-    plan_to_watch: "Plan to watch",
-    on_hold: "On hold",
-    dropped: "Dropped"
-};
+// STATUS_LABELS ("plan_to_watch" → "Plan to watch") is in helpers.js.
 
 // ---------- Sorting and filtering ----------
 const sortSelect = document.getElementById("sort-select");
@@ -93,16 +85,17 @@ function makeListCard(entry) {
 
     // innerHTML only builds the empty "skeleton" of the card.
     // The real values are filled in below with textContent (see the lesson for why).
+    // The cover and the title are links to the anime's own page (anime.html?id=...).
+    // Not the whole card: a link can't contain buttons, and Edit / Delete live in here.
     card.innerHTML = `
-        <img class="list-cover" alt="">
+        <a class="list-cover-link"><img class="list-cover" alt=""></a>
         <div class="list-info">
-            <h4 class="list-title"></h4>
+            <h4 class="list-title"><a class="list-title-link"></a></h4>
             <p class="list-meta">
                 <span class="status-badge"></span>
                 <span class="list-rating"></span>
             </p>
             <p class="list-dates"></p>
-            <p class="list-notes"></p>
             <div class="card-actions">
                 <button type="button" class="edit-btn">Edit</button>
                 <button type="button" class="delete-btn">Delete</button>
@@ -115,7 +108,11 @@ function makeListCard(entry) {
         card.querySelector(".list-cover").src = entry.cover_url;
     }
 
-    card.querySelector(".list-title").textContent = entry.title;
+    const pageUrl = "anime.html?id=" + entry.id;           // e.g. anime.html?id=13
+    card.querySelector(".list-cover-link").href = pageUrl;
+    const titleLink = card.querySelector(".list-title-link");
+    titleLink.href = pageUrl;
+    titleLink.textContent = entry.title;
 
     // Status: show the friendly label, and add a class like "status-watching"
     // so the CSS can give each status its own colour.
@@ -133,13 +130,7 @@ function makeListCard(entry) {
     if (entry.finish_date) dateParts.push("Finished " + entry.finish_date);
     card.querySelector(".list-dates").textContent = dateParts.join(" · ");
 
-    // Notes: remove the empty paragraph if there are none.
-    const notesEl = card.querySelector(".list-notes");
-    if (entry.notes) {
-        notesEl.textContent = entry.notes;
-    } else {
-        notesEl.remove();
-    }
+    // (The review isn't shown on the card: reviews can be long, so they live on the anime's own page.)
 
     // Edit button: opens the popup for THIS entry (a closure, like the Add buttons).
     card.querySelector(".edit-btn").addEventListener("click", function() {
@@ -154,90 +145,8 @@ function makeListCard(entry) {
 }
 
 
-// ---------- Edit popup ----------
-const editDialog = document.getElementById("edit-dialog");
-const editForm = document.getElementById("edit-form");
-const editCover = document.getElementById("edit-cover");
-const editTitle = document.getElementById("edit-title");
-const editStatus = document.getElementById("edit-status");
-const editRating = document.getElementById("edit-rating");
-const editFavorite = document.getElementById("edit-favorite");
-const editStart = document.getElementById("edit-start");
-const editFinish = document.getElementById("edit-finish");
-const editNotes = document.getElementById("edit-notes");
-const editMessage = document.getElementById("edit-message");
-const editSave = document.getElementById("edit-save");
-const editCancel = document.getElementById("edit-cancel");
-
-// Remembers which row the popup is open for, so saveEdit() knows which one to change.
-let editingEntry = null;
-
-// Fills the popup with the entry's SAVED values and opens it.
-function openEditForm(entry) {
-    editingEntry = entry;
-
-    if (entry.cover_url) {
-        editCover.src = entry.cover_url;
-    } else {
-        editCover.removeAttribute("src");     // no cover: show the grey box, not a broken image
-    }
-    editTitle.textContent = entry.title;
-
-    // "??" means "if the left side is null, use the right side instead".
-    // Inputs can't show null, so a missing rating/date/note becomes "" (empty).
-    editStatus.value = entry.status;
-    editRating.value = entry.rating ?? "";
-    editFavorite.checked = entry.is_favorite;    // true = ticked, false = empty
-    editStart.value = entry.start_date ?? "";
-    editFinish.value = entry.finish_date ?? "";
-    editNotes.value = entry.notes ?? "";
-
-    editMessage.textContent = "";
-    editSave.disabled = false;
-    editDialog.showModal();
-}
-
-// valueOrNull() (empty input → null) is in helpers.js, which list.html loads before this file.
-
-async function saveEdit(event) {
-    event.preventDefault();                   // stop the form from reloading the page
-
-    // Only the columns you can change. id, user_id, anilist_id, title and cover stay the same.
-    const changes = {
-        status: editStatus.value,
-        rating: valueOrNull(editRating),
-        is_favorite: editFavorite.checked,
-        start_date: valueOrNull(editStart),
-        finish_date: valueOrNull(editFinish),
-        notes: valueOrNull(editNotes)
-    };
-
-    editSave.disabled = true;
-    editMessage.textContent = "Saving...";
-
-    const { data, error } = await supabaseClient
-        .from("anime_entries")
-        .update(changes)                      // set these columns...
-        .eq("id", editingEntry.id)            // ...but ONLY on the row whose id matches
-        .select();                            // and send back the rows that changed
-
-    if (error) {
-        editMessage.textContent = "Error: " + error.message;
-        editSave.disabled = false;
-        return;
-    }
-
-    // RLS doesn't give an error when it blocks an update. It just changes 0 rows.
-    // .select() above gives back the changed rows, so an empty list means "blocked".
-    if (data.length === 0) {
-        editMessage.textContent = "Nothing was saved. Are you logged in?";
-        editSave.disabled = false;
-        return;
-    }
-
-    editDialog.close();
-    loadMyList();                             // reload the list so the card shows the new values
-}
+// The Edit popup (openEditForm, saveEdit) is in edit-anime.js, shared with anime.html.
+// It sends "anime-edited" after saving; see the listener at the bottom.
 
 async function deleteEntry(entry) {
     const sure = confirm('Delete "' + entry.title + '" from your list?');
@@ -260,11 +169,6 @@ async function deleteEntry(entry) {
     }
     loadMyList();
 }
-
-editForm.addEventListener("submit", saveEdit);
-editCancel.addEventListener("click", function() {
-    editDialog.close();
-});
 
 // Added a working Exporting.. message when exporting and downloading the JSON file.
 // ---------- Export to JSON ----------
@@ -323,6 +227,9 @@ exportButton.addEventListener("click", exportList);
 // Picking a different "Sort by" or "Status" option reloads the list.
 sortSelect.addEventListener("change", loadMyList);
 statusFilter.addEventListener("change", loadMyList);
+
+// edit-anime.js sends "anime-edited" after saving: reload so the card shows the new values.
+document.addEventListener("anime-edited", loadMyList);
 
 markIfLoggedIn();                                        // shows Edit/Delete if you are logged in (helpers.js)
 loadMyList();                                            // run once when the page loads

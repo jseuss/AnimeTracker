@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime - AnimeTracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- One anime's own page, e.g. anime.html?id=13
+         anime.js reads the id from the address, loads that row from Supabase and fills this in. -->
+    <div class="dashboard-container">
+        <a href="index.html" class="page-back">← Home</a>
+
+        <!-- "Loading...", or "Anime not found" when the id is wrong -->
+        <p id="anime-message" class="list-message">Loading...</p>
+
+        <!-- Hidden until the anime has loaded ("hidden" is a built-in HTML attribute) -->
+        <article id="anime-detail" class="anime-detail" hidden>
+            <img id="detail-cover" class="detail-cover" alt="">
+
+            <div class="detail-info">
+                <h2 id="detail-title" class="detail-title"></h2>
+
+                <p class="detail-meta">
+                    <span id="detail-status" class="status-badge"></span>
+                    <span id="detail-rating"></span>
+                    <span id="detail-fav" class="detail-fav" hidden>★ Favorite</span>
+                </p>
+
+                <p id="detail-dates" class="list-dates"></p>
+
+                <!-- Owner only (hidden from visitors by the CSS class "owner-only").
+                     Opens the same Edit popup as on the All anime page. -->
+                <button type="button" id="detail-edit-btn" class="detail-edit-btn owner-only">Edit anime</button>
+
+                <section class="detail-section">
+                    <h3>Review</h3>
+                    <!-- Line breaks you type are kept (CSS white-space: pre-wrap) -->
+                    <div id="detail-review" class="detail-text"></div>
+                </section>
+            </div>
+        </article>
+    </div>
+
+    <!-- The "Edit anime" popup. Same HTML as on list.html; the code for it is in edit-anime.js.
+         Opened by the "Edit anime" button above (owner only). -->
+    <dialog id="edit-dialog" class="add-dialog">
+        <form id="edit-form" class="add-form">
+            <div class="add-form-header">
+                <img id="edit-cover" alt="">
+                <h3 id="edit-title"></h3>
+            </div>
+
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+                <option value="watching">Watching</option>
+                <option value="completed">Completed</option>
+                <option value="plan_to_watch">Plan to watch</option>
+                <option value="on_hold">On hold</option>
+                <option value="dropped">Dropped</option>
+            </select>
+
+            <label for="edit-rating">Rating (0-10)</label>
+            <input type="number" id="edit-rating" min="0" max="10" step="0.5" placeholder="e.g. 8.5">
+
+            <!-- The checkbox is INSIDE the label, so clicking the text ticks it too (no "for" needed). -->
+            <label class="favorite-label">
+                <input type="checkbox" id="edit-favorite"> ★ Favorite
+            </label>
+
+            <label for="edit-start">Start date</label>
+            <input type="date" id="edit-start">
+
+            <label for="edit-finish">Finish date</label>
+            <input type="date" id="edit-finish">
+
+            <!-- Saved in the "review" column; shown on the anime's own page -->
+            <label for="edit-review">Review</label>
+            <textarea id="edit-review" rows="8"></textarea>
+
+            <p id="edit-message" class="add-message"></p>
+
+            <div class="add-form-buttons">
+                <button type="button" id="edit-cancel">Cancel</button>
+                <button type="submit" id="edit-save">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="helpers.js"></script>       <!-- STATUS_LABELS, valueOrNull, markIfLoggedIn -->
+    <script src="edit-anime.js"></script>    <!-- the Edit popup, shared with list.html -->
+    <script src="anime.js"></script>
+</body>
+</html>

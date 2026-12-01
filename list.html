@@ -83,8 +83,9 @@
             <label for="edit-finish">Finish date</label>
             <input type="date" id="edit-finish">
 
-            <label for="edit-notes">Notes</label>
-            <textarea id="edit-notes" rows="3"></textarea>
+            <!-- Saved in the "review" column; shown on the anime's own page -->
+            <label for="edit-review">Review</label>
+            <textarea id="edit-review" rows="8"></textarea>
 
             <p id="edit-message" class="add-message"></p>
 
@@ -97,7 +98,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
-    <script src="helpers.js"></script>       <!-- valueOrNull, markIfLoggedIn -->
+    <script src="helpers.js"></script>       <!-- valueOrNull, markIfLoggedIn, STATUS_LABELS -->
+    <script src="edit-anime.js"></script>    <!-- the Edit popup, shared with anime.html -->
     <script src="list.js"></script>
 </body>
 </html>
