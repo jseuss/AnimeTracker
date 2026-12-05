@@ -1,0 +1,39 @@
+# keep-supabase-awake.yml
+# A GitHub Action: a small job that GitHub runs for me on its own computers.
+#
+# Why: a free Supabase project PAUSES after about a week with no activity, and then
+# the site can't load my list until I un-pause it in the dashboard.
+# This job asks Supabase for one row every 3 days, so the project never counts as inactive.
+#
+# GitHub only reads workflow files from the folder .github/workflows/ on the main branch.
+
+name: Keep Supabase awake
+
+on:
+  # Runs on a timer. Cron format: minute hour day-of-month month day-of-week (times in UTC).
+  # "0 8 */3 * *" = at 08:00 UTC, every 3rd day of the month (1st, 4th, 7th, ...).
+  schedule:
+    - cron: "0 8 */3 * *"
+
+  # Also adds a "Run workflow" button on the Actions tab, to test it by hand.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest      # a fresh Linux computer from GitHub, thrown away after the job
+
+    steps:
+      - name: Ask Supabase for one row
+        # curl sends a web request, the same kind the site sends from the browser.
+        #   select=id&limit=1  → only one id, the smallest possible answer
+        #   apikey             → the PUBLISHABLE key: the same one already public in
+        #                        supabase-client.js, so it's not a secret. RLS still
+        #                        only lets it read, never change anything.
+        #   --fail             → if Supabase answers with an error, the job fails
+        #                        (red X on the Actions tab + an email to me)
+        run: |
+          curl --fail --silent --show-error \
+            "https://qbklpuwcsdngyqmacjjr.supabase.co/rest/v1/anime_entries?select=id&limit=1" \
+            -H "apikey: sb_publishable_zqVRQQ2k0i1XS_fb4bl-Hw_mXhXTOim"
+          echo ""
+          echo "Supabase answered, so the project stays awake."

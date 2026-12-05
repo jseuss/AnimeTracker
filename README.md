@@ -34,15 +34,17 @@ You might notice there's a Supabase key in `supabase-client.js`. That's the publ
 
 | File | What it's for |
 |---|---|
-| `index.html` + `app.js` | Home page: search, top 10 favorites, currently watching |
+| `index.html` + `app.js` | Home page: search, statistics, top 10 favorites, currently watching |
 | `search.html` + `search.js` | Full search results |
 | `list.html` + `list.js` | All anime: sort, filter, export, edit, delete |
 | `anime.html` + `anime.js` | One anime's own page with the review |
+| `stats.js` | The Statistics box on the home page: total, a coloured bar split by status, scores (mean, rated, highest, lowest), favorites, a score chart and a finished-per-year chart, with a Year filter |
 | `login.html` + `login.js` | The login page (just for me) |
 | `add-anime.js`, `edit-anime.js` | The Add and Edit popups, shared between pages |
 | `helpers.js` | Small functions a few pages need |
 | `supabase-client.js` | Connects the site to Supabase |
 | `style.css` | All the styling |
+| `.github/workflows/keep-supabase-awake.yml` | A GitHub Action that pings Supabase every 3 days so the free project doesn't pause |
 
 The code has a lot of comments. That's on purpose, since I'm still learning and I want to remember why I did things.
 
@@ -54,9 +56,7 @@ It's connected to my Supabase project, so you'll see my list. If you want your o
 
 ## What's next
 
-- A stats section: how many I've watched, dropped, put on hold, my mean score, and some charts
 - Another round of mobile fixes
-- A small GitHub Action that pings Supabase every few days, because free projects pause after a week of no activity
 
 ## Credits
 

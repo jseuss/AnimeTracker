@@ -30,7 +30,50 @@
         <div id="search-results"></div>
 
         <!-- The full list (sort, filter, export, edit, delete) is on its own page. -->
-        <a href="list.html" class="all-anime-btn">All anime →</a>
+        <div class="home-links">
+            <a href="list.html" class="all-anime-btn">All anime →</a>
+        </div>
+
+        <!-- Statistics (Phase D), above the Favorites / Watching boxes.
+             stats.js loads every entry's status from Supabase and counts them. -->
+        <section class="home-box stats-box">
+            <!-- Heading + Year dropdown. Picking a year redoes the whole box for the anime
+                 FINISHED that year (their finish date). stats.js adds the years. -->
+            <div class="stats-header">
+                <h3 class="box-heading">Statistics</h3>
+                <div class="year-picker">
+                    <label for="stats-year">Year</label>
+                    <select id="stats-year">
+                        <option value="all">All time</option>
+                    </select>
+                </div>
+            </div>
+            <p id="stats-message" class="list-message">Loading...</p>
+            <!-- D1 + D2: the Total tile, and ONE bar split into a coloured block per status,
+                 with a colour legend under it. stats.js fills both.
+                 Wide screens: side by side. Phones: stacked. -->
+            <div class="stats-layout">
+                <div id="stats-total"></div>
+                <div id="status-chart" class="segment-chart"></div>
+            </div>
+
+            <!-- D3: Mean score, Rated, Highest rated, Lowest rated (stats.js fills it) -->
+            <div id="score-tiles" class="score-tiles"></div>
+
+            <!-- D4: how many anime got each score (a column per score). stats.js fills it. -->
+            <div id="score-dist" class="dist-section" hidden>
+                <h4 class="dist-heading">Score distribution</h4>
+                <div id="dist-chart" class="dist-chart"></div>
+                <p class="stat-note">Half points count with the whole number below (7.5 is in the 7 column).</p>
+            </div>
+
+            <!-- D5: how many anime you finished each year (only in "All time"). stats.js fills it. -->
+            <div id="finished-years" class="dist-section" hidden>
+                <h4 class="dist-heading">Finished per year</h4>
+                <p id="finished-message" class="stat-note"></p>
+                <div id="finished-chart" class="dist-chart"></div>
+            </div>
+        </section>
 
         <!-- The two boxes. On wide screens they sit side by side (Favorites wider),
              on phones they stack. The layout is in style.css (.home-boxes). -->
@@ -98,8 +141,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
     <script src="supabase-client.js"></script>
-    <script src="helpers.js"></script>       <!-- valueOrNull -->
+    <script src="helpers.js"></script>       <!-- valueOrNull, STATUS_LABELS -->
     <script src="add-anime.js"></script>     <!-- the Add popup, shared with search.html -->
     <script src="app.js"></script>
+    <script src="stats.js"></script>         <!-- the Statistics box -->
+
 </body>
 </html>

@@ -229,11 +229,17 @@ header button {
     }
 }
 
-/* "All anime →" button under the search bar (home page).
-   It's a link (<a>) styled to look like the other pill buttons. */
-.all-anime-btn {
-    align-self: flex-start;       /* only as wide as its text, on the left */
+/* Row of page links under the search bar (home page). Only "All anime →" for now;
+   flex-wrap lets more buttons move to the next line on a narrow phone instead of squeezing. */
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-bottom: 28px;
+}
+
+/* Each of those buttons is a link (<a>) styled to look like the other pill buttons. */
+.all-anime-btn {
     padding: 8px 18px;
     border: 2px solid black;
     border-radius: 30px;
@@ -700,4 +706,323 @@ body.logged-in .owner-only {
     padding: 10px 18px;
     border-radius: 30px;
     border: 2px solid black;
+}
+
+/* ===== Statistics box (home page, above Favorites / Watching) ===== */
+
+/* Space between the Statistics box and the two boxes under it (same gap as between those two) */
+.stats-box {
+    margin-bottom: 32px;
+}
+
+/* "Statistics" on the left, the Year dropdown on the right.
+   flex-wrap: on a narrow phone the dropdown can drop under the heading. */
+.stats-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 10px;
+}
+
+.stats-header .box-heading {
+    margin-bottom: 0;             /* the header row already has the space under it */
+}
+
+.year-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+/* Same look as the dropdowns on the All anime page */
+.year-picker select {
+    font-size: 16px;              /* 16px stops phones from zooming in */
+    font-family: inherit;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 2px solid black;
+    background: white;
+}
+
+/* No finish dates yet = only "All time" = nothing to pick: greyed out */
+.year-picker select:disabled {
+    border-color: #ccc;
+    color: #999;
+}
+
+/* Total tile on the left, bar chart on the right (wide screens).
+   Phones: one column, the tile on top and the chart under it. */
+.stats-layout {
+    display: grid;
+    gap: 20px;
+}
+
+@media (min-width: 700px) {
+    .stats-layout {
+        grid-template-columns: 180px 1fr;
+        align-items: start;
+    }
+}
+
+/* D1: a tile = a big number with a small label under it */
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 10px;
+}
+
+/* The "Total" tile stands out: dark with white text */
+.stat-total {
+    background: #333;
+    color: white;
+}
+
+.stat-number {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 14px;
+}
+
+/* D2: ONE bar split into a coloured block per status, with a legend under it.
+   align-self: center puts it level with the middle of the Total tile on wide screens. */
+.segment-chart {
+    display: grid;
+    gap: 14px;
+    min-width: 0;                 /* lets the chart shrink inside its grid column */
+    align-self: center;
+}
+
+/* The bar: the blocks sit in a row with a 2px white gap between them */
+.segment-bar {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+}
+
+/* One block. Its colour and its width (flex-grow) come from stats.js.
+   flex-basis 0 + flex-grow = the width is shared out by the counts only
+   (8 anime → 8 times as wide as 1). */
+.segment {
+    flex-basis: 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding-left: 6px;            /* the number sits at the block's left edge */
+    border-radius: 4px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.segment-dark-text {
+    color: #0b0b0b;               /* white is hard to read on the yellow (On hold) block */
+}
+
+.segment:hover {
+    filter: brightness(1.1);      /* the block lights up a little on hover */
+}
+
+/* The legend: coloured square + name, in a row that wraps on small screens */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;                /* 6px between lines, 18px between entries */
+    list-style: none;             /* no bullet points */
+    font-size: 14px;
+    color: #333;
+}
+
+.chart-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+/* A count shown in the legend (for a status with no block, or a block too thin for it) */
+.legend-count {
+    color: #666;
+    font-weight: bold;
+}
+
+/* D3: the score tiles under the bar. As many columns as fit (at least 170px each).
+   auto-fit (not auto-fill): the 4 tiles stretch to use the whole width, no empty gap on the right.
+   Phones get 2 per row (rule below). */
+.score-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Light tiles, so the dark Total tile stays the one that stands out */
+.score-tile {
+    background: #f5f5f5;
+    min-width: 0;                 /* long titles wrap instead of widening the tile */
+}
+
+/* Small grey line under the label, e.g. "out of 10", "2 not rated yet" */
+.stat-note {
+    font-size: 13px;
+    color: #666;
+}
+
+/* The titles under Highest / Lowest rated: links to each anime's page */
+.stat-titles {
+    list-style: none;
+    margin-top: 4px;
+    display: grid;
+    /* minmax(0, 1fr): the column may shrink to the tile's width. Without it the column
+       grows to fit the longest title and it sticks out of the tile instead of getting "…". */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    font-size: 13px;
+}
+
+/* Collapsed: each title on ONE line, cut with "…" when it's too long.
+   The three lines work together: no wrapping, hide what sticks out, show "…" there. */
+.stat-titles a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stat-titles a:hover {
+    text-decoration: underline;
+}
+
+/* Titles after the first two: hidden until "Show more" */
+.stat-titles .extra-title {
+    display: none;
+}
+
+/* Expanded ("Show more" pressed): every title, written out in full over several lines */
+.titles-expanded .stat-titles .extra-title {
+    display: list-item;
+}
+
+.titles-expanded .stat-titles a {
+    white-space: normal;
+}
+
+/* "Show more" / "Show less": a small text-style button at the bottom of the tile */
+.show-more-btn {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #666;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.show-more-btn:hover {
+    color: #333;
+    text-decoration: underline;
+}
+
+/* Highest rated has no big number, so its label is the tile's heading */
+.titles-tile .stat-label {
+    font-weight: bold;
+}
+
+/* D4: score distribution (column chart) under the score tiles */
+.dist-section {
+    margin-top: 24px;
+    display: grid;
+    gap: 10px;
+}
+
+/* "display: grid" above would beat the HTML "hidden" attribute, so say it again:
+   hidden means hidden (until stats.js has something to show). */
+.dist-section[hidden] {
+    display: none;
+}
+
+.dist-heading {
+    font-size: 15px;
+}
+
+/* One grid column per score (stats.js sets how many). max-width keeps the
+   columns close together on wide screens instead of spreading over 1200px. */
+.dist-chart {
+    display: grid;
+    gap: 0;                       /* no gap, so the grey baseline is one unbroken line */
+    max-width: 640px;
+}
+
+/* One column: the bar area on top, the score under it.
+   The hover/tap area is the whole column, not only the thin bar. */
+.dist-col {
+    display: grid;
+    grid-template-rows: 140px auto;
+    justify-items: center;
+    gap: 6px;
+    border-radius: 6px;
+}
+
+.dist-col:hover {
+    background: #f5f5f5;          /* the column lights up a little on hover */
+}
+
+/* The bar area: number + bar stacked at the bottom.
+   The grey line under it is the baseline every bar stands on. */
+.dist-plot {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 2px;
+    border-bottom: 1px solid #c2c2c2;
+}
+
+/* One colour for every bar (one kind of number: how many anime).
+   Max 24px wide, square at the bottom, 4px rounded at the top.
+   The height comes from stats.js. */
+.dist-bar {
+    width: min(24px, 70%);
+    background: #257de0;
+    border-radius: 4px 4px 0 0;
+}
+
+.dist-value {
+    font-size: 13px;
+    font-weight: bold;
+    color: #333;
+}
+
+.dist-label {
+    font-size: 13px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    .stat-number {
+        font-size: 24px;
+    }
+
+    .score-tiles {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
 }
