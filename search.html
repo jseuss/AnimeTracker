@@ -5,23 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search Results - AnimeTracker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Light / dark mode. In <head> so the saved choice is applied before the page is drawn. -->
+    <script src="theme.js"></script>
 </head>
 <body>
     <div class="dashboard-container">
-        <h3 class="title">Results for "<span id="query-text"></span>"</h3>
-        <a href="index.html" class="page-back">← Back</a>
+        <!-- The same header on every page: the site name (a link home), the page links,
+             and the buttons on the right. aria-current="page" marks the page you're on
+             (purple underline). theme.js adds the light / dark button to #header-actions. -->
+        <header class="site-header">
+            <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true"></span>AnimeTracker</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html">Home</a>
+                <a href="list.html">All anime</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+            </div>
+        </header>
+
+        <main class="page">
+        <h1 class="page-title">Results for “<span id="query-text"></span>”</h1>
 
         <!-- Search again without going back to the homepage.
              A "get" form puts the box's text in the address as ?q=...
              (because the input is named "q"), so the browser opens
              search.html?q=one+piece and search.js shows the new results. No JS needed. -->
-        <form class="search-again" action="search.html" method="get">
+        <form class="search-bar" action="search.html" method="get">
             <input class="anime-search" type="search" name="q" id="search-again-input"
                    placeholder="Search another anime" required>
-            <button type="submit">Search</button>
+            <button type="submit" class="btn-primary">Search</button>
         </form>
 
         <div id="full-results"></div>
+        </main>
     </div>
 
     <!-- The "Add anime" popup.
@@ -67,7 +83,7 @@
 
             <div class="add-form-buttons">
                 <button type="button" id="add-cancel">Cancel</button>
-                <button type="submit" id="add-save">Save</button>
+                <button type="submit" id="add-save" class="btn-primary">Save</button>
             </div>
         </form>
     </dialog>

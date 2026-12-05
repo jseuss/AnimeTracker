@@ -5,11 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Log in - AnimeTracker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Light / dark mode. In <head> so the saved choice is applied before the page is drawn. -->
+    <script src="theme.js"></script>
 </head>
 <body>
     <div class="dashboard-container">
-        <h3 class="title">Owner Login</h3>
-        <a href="index.html" class="page-back">← Back</a>
+        <!-- The same header on every page: the site name (a link home), the page links,
+             and the buttons on the right. aria-current="page" marks the page you're on
+             (purple underline). theme.js adds the light / dark button to #header-actions. -->
+        <header class="site-header">
+            <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true"></span>AnimeTracker</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html">Home</a>
+                <a href="list.html">All anime</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+            </div>
+        </header>
+
+        <!-- A small card in the middle of the page -->
+        <main class="page login-page">
+        <div class="login-card">
+        <h1 class="page-title">Owner login</h1>
+        <p class="login-intro">Only for the site's owner. Visitors can browse without logging in.</p>
 
         <!-- A <form> groups inputs together. Pressing Enter in any input
              "submits" the form, which our JavaScript listens for. -->
@@ -20,11 +38,13 @@
             <label for="password">Password</label>
             <input type="password" id="password" required autocomplete="current-password">
 
-            <button type="submit" id="login-btn">Log in</button>
+            <button type="submit" id="login-btn" class="btn-primary">Log in</button>
 
             <!-- Empty for now. JavaScript writes error messages in here. -->
             <p id="login-message" class="login-message"></p>
         </form>
+        </div>
+        </main>
     </div>
 
     <!-- Order matters: library first, then our connection, then this page's code. -->

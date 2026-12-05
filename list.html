@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All anime - AnimeTracker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Light / dark mode. In <head> so the saved choice is applied before the page is drawn. -->
+    <script src="theme.js"></script>
 </head>
 
 <body>
@@ -12,15 +14,28 @@
     <!-- The full list, moved here from the home page in Phase B5 so the home page stays short.
          Sort, filter, Export for everyone; Edit / Delete only when you are logged in. -->
     <div class="dashboard-container">
-        <a href="index.html" class="page-back">← Home</a>
+        <!-- The same header on every page: the site name (a link home), the page links,
+             and the buttons on the right. aria-current="page" marks the page you're on
+             (purple underline). theme.js adds the light / dark button to #header-actions. -->
+        <header class="site-header">
+            <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true"></span>AnimeTracker</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html">Home</a>
+                <a href="list.html" aria-current="page">All anime</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+            </div>
+        </header>
 
         <!-- Your saved anime. list.js fills this from Supabase.
              Visitors can see it too, because of the public-read RLS policy. -->
-        <section class="my-list-section">
-            <h3 class="list-heading">All anime<span id="list-count"></span></h3>
+        <main class="page">
+            <h1 class="page-title">All anime<span id="list-count" class="page-count"></span></h1>
 
-            <!-- Sort and filter controls. Changing one reloads the list (list.js). -->
-            <div class="list-controls">
+            <!-- Sort and filter controls. Changing one reloads the list (list.js).
+                 Each label + dropdown is wrapped in a .control, so they stay together on phones. -->
+            <div class="toolbar">
+                <div class="control">
                 <label for="sort-select">Sort by</label>
                 <select id="sort-select">
                     <!-- Each value is a key in SORT_OPTIONS in list.js -->
@@ -30,8 +45,10 @@
                     <option value="title">Title: A → Z</option>
                     <option value="finished">Recently finished</option>
                 </select>
+                </div>
 
-                <label for="status-filter">Status Filter</label>
+                <div class="control">
+                <label for="status-filter">Status</label>
                 <select id="status-filter">
                     <option value="all">All</option>
                     <option value="watching">Watching</option>
@@ -40,6 +57,7 @@
                     <option value="on_hold">On hold</option>
                     <option value="dropped">Dropped</option>
                 </select>
+                </div>
 
                 <!-- Downloads the WHOLE list as a .json backup file (exportList() in list.js) -->
                 <button type="button" id="export-btn" class="export-btn">Export JSON</button>
@@ -47,7 +65,7 @@
 
             <p id="list-message" class="list-message">Loading...</p>   <!-- "Loading...", "No anime yet", or an error -->
             <div id="my-list"></div>                                   <!-- one card per saved anime -->
-        </section>
+        </main>
     </div>
 
     <!-- The "Edit anime" popup. Same idea as the Add popup on index.html / search.html
@@ -91,7 +109,7 @@
 
             <div class="add-form-buttons">
                 <button type="button" id="edit-cancel">Cancel</button>
-                <button type="submit" id="edit-save">Save changes</button>
+                <button type="submit" id="edit-save" class="btn-primary">Save changes</button>
             </div>
         </form>
     </dialog>

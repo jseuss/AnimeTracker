@@ -42,6 +42,7 @@ You might notice there's a Supabase key in `supabase-client.js`. That's the publ
 | `login.html` + `login.js` | The login page (just for me) |
 | `add-anime.js`, `edit-anime.js` | The Add and Edit popups, shared between pages |
 | `helpers.js` | Small functions a few pages need |
+| `theme.js` | Light and dark mode (dark is the default), with the toggle button in the corner |
 | `supabase-client.js` | Connects the site to Supabase |
 | `style.css` | All the styling |
 | `.github/workflows/keep-supabase-awake.yml` | A GitHub Action that pings Supabase every 3 days so the free project doesn't pause |

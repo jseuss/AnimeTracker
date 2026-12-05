@@ -5,34 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AnimeTracker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Light / dark mode. In <head> so the saved choice is applied before the page is drawn. -->
+    <script src="theme.js"></script>
 </head>
 
 <body>
 
     <div class="dashboard-container">
-        <!-- Shows "Owner login" for visitors, or "Logged in as ..." + Logout for you.
-             app.js decides which ones are visible. -->
-        <div id="auth-bar" class="auth-bar">
-            <span id="auth-status"></span>                               <!-- your email when logged in -->
-            <a href="login.html" id="login-link" style="display: none">Owner login</a>          <!-- visitors only -->
-            <button type="button" id="logout-btn" style="display: none">Logout</button>         <!-- you only: logs you out -->
-        </div>
+        <!-- The same header on every page: the site name (a link home), the page links,
+             and the buttons on the right. aria-current="page" marks the page you're on
+             (purple underline). theme.js adds the light / dark button to #header-actions. -->
+        <header class="site-header">
+            <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true"></span>AnimeTracker</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html" aria-current="page">Home</a>
+                <a href="list.html">All anime</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+                <!-- Visitors see "Owner login"; you see your email + Logout. app.js decides. -->
+                <span id="auth-status" class="auth-status"></span>
+                <a href="login.html" id="login-link" class="header-link" style="display: none">Owner login</a>
+                <button type="button" id="logout-btn" class="btn-small" style="display: none">Logout</button>
+            </div>
+        </header>
 
-        <h3 class="title">AnimeTracker</h3>
-        <div class="header-container">
-            <p class="animeLogo">Add an Anime</p>
-            <header>
-                <input class="anime-search" type="search" placeholder="Search your Anime!" id="search-input">
-                <button type="button" id="search-btn">Search</button>
-            </header>
-        </div>
-
-        <div id="search-results"></div>
-
-        <!-- The full list (sort, filter, export, edit, delete) is on its own page. -->
-        <div class="home-links">
-            <a href="list.html" class="all-anime-btn">All anime →</a>
-        </div>
+        <main class="page">
+        <!-- Search AniList. Typing shows suggestions under the box (with Add buttons for you);
+             Search / Enter opens the full results page. -->
+        <section class="search-section">
+            <label for="search-input" class="search-label">Search anime</label>
+            <div class="search-bar">
+                <input class="anime-search" type="search" placeholder="Title, e.g. Frieren" id="search-input">
+                <button type="button" id="search-btn" class="btn-primary">Search</button>
+            </div>
+            <div id="search-results"></div>
+        </section>
 
         <!-- Statistics (Phase D), above the Favorites / Watching boxes.
              stats.js loads every entry's status from Supabase and counts them. -->
@@ -60,18 +67,21 @@
             <!-- D3: Mean score, Rated, Highest rated, Lowest rated (stats.js fills it) -->
             <div id="score-tiles" class="score-tiles"></div>
 
-            <!-- D4: how many anime got each score (a column per score). stats.js fills it. -->
-            <div id="score-dist" class="dist-section" hidden>
-                <h4 class="dist-heading">Score distribution</h4>
-                <div id="dist-chart" class="dist-chart"></div>
-                <p class="stat-note">Half points count with the whole number below (7.5 is in the 7 column).</p>
-            </div>
+            <!-- The two column charts. Desktop: side by side. Phones: one under the other. -->
+            <div class="stats-charts">
+                <!-- D4: how many anime got each score (a column per score). stats.js fills it. -->
+                <div id="score-dist" class="dist-section" hidden>
+                    <h4 class="dist-heading">Score distribution</h4>
+                    <div id="dist-chart" class="dist-chart"></div>
+                    <p class="stat-note">Half points count with the whole number below (7.5 is in the 7 column).</p>
+                </div>
 
-            <!-- D5: how many anime you finished each year (only in "All time"). stats.js fills it. -->
-            <div id="finished-years" class="dist-section" hidden>
-                <h4 class="dist-heading">Finished per year</h4>
-                <p id="finished-message" class="stat-note"></p>
-                <div id="finished-chart" class="dist-chart"></div>
+                <!-- D5: how many anime you finished each year (only in "All time"). stats.js fills it. -->
+                <div id="finished-years" class="dist-section" hidden>
+                    <h4 class="dist-heading">Finished per year</h4>
+                    <p id="finished-message" class="stat-note"></p>
+                    <div id="finished-chart" class="dist-chart"></div>
+                </div>
             </div>
         </section>
 
@@ -92,6 +102,7 @@
                 <div id="watching-grid" class="cover-grid"></div>
             </section>
         </div>
+        </main>
     </div>
 
 
@@ -134,7 +145,7 @@
 
             <div class="add-form-buttons">
                 <button type="button" id="add-cancel">Cancel</button>
-                <button type="submit" id="add-save">Save</button>
+                <button type="submit" id="add-save" class="btn-primary">Save</button>
             </div>
         </form>
     </dialog>

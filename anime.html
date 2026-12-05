@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anime - AnimeTracker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Light / dark mode. In <head> so the saved choice is applied before the page is drawn. -->
+    <script src="theme.js"></script>
 </head>
 
 <body>
@@ -12,7 +14,20 @@
     <!-- One anime's own page, e.g. anime.html?id=13
          anime.js reads the id from the address, loads that row from Supabase and fills this in. -->
     <div class="dashboard-container">
-        <a href="index.html" class="page-back">← Home</a>
+        <!-- The same header on every page: the site name (a link home), the page links,
+             and the buttons on the right. aria-current="page" marks the page you're on
+             (purple underline). theme.js adds the light / dark button to #header-actions. -->
+        <header class="site-header">
+            <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true"></span>AnimeTracker</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html">Home</a>
+                <a href="list.html">All anime</a>
+            </nav>
+            <div class="header-actions" id="header-actions">
+            </div>
+        </header>
+
+        <main class="page">
 
         <!-- "Loading...", or "Anime not found" when the id is wrong -->
         <p id="anime-message" class="list-message">Loading...</p>
@@ -43,6 +58,7 @@
                 </section>
             </div>
         </article>
+        </main>
     </div>
 
     <!-- The "Edit anime" popup. Same HTML as on list.html; the code for it is in edit-anime.js.
@@ -85,7 +101,7 @@
 
             <div class="add-form-buttons">
                 <button type="button" id="edit-cancel">Cancel</button>
-                <button type="submit" id="edit-save">Save changes</button>
+                <button type="submit" id="edit-save" class="btn-primary">Save changes</button>
             </div>
         </form>
     </dialog>

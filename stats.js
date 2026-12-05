@@ -141,12 +141,14 @@ function showTotal(total, label) {
 
 // D2: ONE bar split into coloured blocks (one per status), with a colour legend under it.
 // Fixed colour per status, always the same, so a status never changes colour.
+// The real colours are CSS variables in style.css (--chart-watching etc.), so they
+// switch between their light-mode and dark-mode versions with the theme.
 const STATUS_COLORS = {
-    watching: "#257de0",        // blue
-    completed: "#f47230",       // orange
-    plan_to_watch: "#00b894",   // aqua
-    on_hold: "#f2a600",         // yellow
-    dropped: "#ee7fac"          // pink
+    watching: "var(--chart-watching)",            // blue
+    completed: "var(--chart-completed)",          // orange
+    plan_to_watch: "var(--chart-plan_to_watch)",  // aqua
+    on_hold: "var(--chart-on_hold)",              // yellow
+    dropped: "var(--chart-dropped)"               // pink
 };
 
 // A block thinner than this share of the bar (7%) has no room for its number,
@@ -182,7 +184,7 @@ function showStatusChart(counts, total) {
             block.title = label + ": " + count + " anime (" + percent + "%)";   // hover text
 
             if (status === "on_hold") {
-                block.classList.add("segment-dark-text");   // dark text reads better on yellow
+                block.classList.add("segment-dark-text");   // dark text on yellow in light mode (style.css)
             }
             if (numberInBlock) {
                 block.textContent = count;
